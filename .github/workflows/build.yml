@@ -1,3 +1,4 @@
+
 name: build
 on: [push, workflow_dispatch]
 jobs:
@@ -14,7 +15,13 @@ jobs:
           gradle-version: '8.8'
       - run: unzip -o ancientbasalt-project.zip
       - run: gradle build --no-daemon
+      - name: Merge into zincmod
+        run: |
+          BASE=$(ls zincmod*.jar | head -n 1)
+          if [ -z "$BASE" ]; then echo "Upload your zincmod jar to the repository"; exit 1; fi
+          mkdir merged
+          python3 merge.py "$BASE" build/libs/ancientbasalt*.jar merged/zincmod-forge-1.20.1-ancient.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: ancientbasalt
-          path: build/libs/*.jar
+          name: zincmod-merged
+          path: merged/*.jar
